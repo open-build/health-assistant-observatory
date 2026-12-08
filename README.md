@@ -1,202 +1,46 @@
-# ForgeAppTemplate
+# Health Assistant Observatory
 
-A minimal starter template for Buildly Marketplace submissions with Robot Framework Browser tests.
+Open-source reporting for health, performance and recovery across human body systems. A Health Assistant ecosystem project collaborating with Open Build, Buildly and DrunR, with participation pathways for researchers, health-science universities, startups and athletic organizations.
 
-[![CI](https://github.com/Buildly-Marketplace/ForgeAppTemplate/actions/workflows/ci.yml/badge.svg)](https://github.com/Buildly-Marketplace/ForgeAppTemplate/actions/workflows/ci.yml)
+**Status: 0.1 synthetic-data prototype and architecture proposal.** Real data imports, durable storage, team access and on-prem/cloud production deployment are planned. Do not load sensitive data into this prototype.
 
-## Features
+## Central wiki
 
-- **Robot Framework Browser** (Playwright-backed) for E2E testing
-- **No npm required** - uses `robotframework-browser-batteries`
-- **Two test modes**: Docker-first (CI) and Python-first (local dev)
-- **Single control script** for start/stop/restart/status
-- **Automatic screenshot generation** for Marketplace listings
-- **GitHub Actions CI** with artifact uploads
+Start with [the collaboration wiki](docs/wiki/Home.md): architecture, open schemas, local/on-prem/cloud profiles, contributor guidelines, tutorials, video outlines and roadmap. Reviewed Markdown in this repository is the source of truth for the GitHub Wiki. Other tool repositories should link to these shared standards.
 
-## Quick Start
+## Run locally
 
-### Using Docker (Recommended)
-
-```bash
-# Start the app
-./ops/startup.sh start docker
-
-# Check status
-./ops/startup.sh status docker
-
-# Run E2E tests
-./scripts/test-e2e-docker.sh
-
-# Generate screenshots
-./scripts/screenshots-docker.sh
-
-# Stop
-./ops/startup.sh stop docker
-```
-
-### Using Python (Local Development)
-
-```bash
-# Start the app (auto-selects available port 8000-9000)
-./ops/startup.sh start python
-
-# Check status
-./ops/startup.sh status python
-
-# Run E2E tests
-./scripts/test-e2e-python.sh
-
-# Generate screenshots
-./scripts/screenshots-python.sh
-
-# Stop
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+OBSERVATORY_PYTHON="$PWD/.venv/bin/python" ./ops/startup.sh start python --port 8082
+# Open http://127.0.0.1:8082/
 ./ops/startup.sh stop python
 ```
 
-### Specifying a Port
+Docker: `./ops/startup.sh start docker --port 8082`. Python backend, server-rendered HTML/HTMX, vendored HTMX 2.0.11, no npm or CDN dependency.
 
-```bash
-./ops/startup.sh start python --port 8080
-./ops/startup.sh start docker --port 8080
+## Implemented reference slice
+
+- Star-schema SQLite fixtures: participants, dates, sources, metrics, contexts and body systems.
+- Body-system bridge without duplicate counts; explicit units and metric aggregation.
+- Participant, source, metric, domain, system and date filters; CSV export and JSON report endpoint.
+- Separate synthetic training-note context; proposed document/evidence model.
+- Open draft JSON Schema and example envelope, plus multi-team architecture/governance docs.
+
+The in-memory database is rebuilt for each request. Examples contain only fictional records. Means are sample means; source streams remain separate. No physiological conclusions are inferred.
+
+## Tests and Forge workflow
+
+```sh
+.venv/bin/python -m unittest discover -s tests/unit
+./scripts/test-e2e-python.sh
+./scripts/screenshots-python.sh
+# Docker-first Marketplace contract:
+./scripts/test-e2e-docker.sh
+./scripts/screenshots-docker.sh
 ```
 
-## AI-Native Workflow with Buster (optional)
+Robot scripts install their own browser testing dependencies. `BUILDLY.yaml`, `ops/startup.sh`, CI, screenshots and `.ai/` policies follow [ForgeAppTemplate](https://github.com/Buildly-Marketplace/ForgeAppTemplate). Use issues and reviewed PRs; disclose AI assistance and leave human confirmation to the reviewer. Optional Buster workflows are documented upstream; no Labs account is required.
 
-This template works with [Buster](https://github.com/buildlyio/buster), Buildly's
-local-first developer assistant, but does **not** require it — nor any Labs
-connectivity.
-
-```bash
-# Start a new Forge app from this structure
-buster forge new "My App"
-
-# …or bring an EXISTING app to the marketplace (additive; never edits your code)
-buster adopt            # non-destructive scan → devdocs/generated/
-buster forge adapt      # adds BUILDLY.yaml + devdocs templates where missing
-```
-
-Generated, human-readable docs live under `devdocs/generated/` (tracked); volatile
-workflow state under `.buildly/` is git-ignored. Inferred conclusions are proposals
-until a human approves them, and pull requests are never auto-merged.
-
-## Project Structure
-
-```
-ForgeAppTemplate/
-├── BUILDLY.yaml              # Marketplace manifest
-├── README.md
-├── .github/workflows/ci.yml  # GitHub Actions CI
-│
-├── ops/                      # Operations
-│   ├── startup.sh            # Single control script
-│   ├── docker-compose.yml
-│   ├── Dockerfile.app
-│   └── Dockerfile.e2e
-│
-├── scripts/                  # Test scripts
-│   ├── test-e2e-docker.sh
-│   ├── test-e2e-python.sh
-│   ├── screenshots-docker.sh
-│   └── screenshots-python.sh
-│
-├── src/                      # Application source
-│   ├── server.py
-│   └── index.html
-│
-├── tests/robot/              # Robot Framework tests
-│   ├── requirements.txt
-│   ├── smoke.robot
-│   └── screenshots.robot
-│
-├── marketplace/screenshots/  # Generated screenshots
-│   ├── 01-home.png
-│   └── 02-primary-action.png
-│
-├── artifacts/                # Test outputs (gitignored)
-│   └── robot/
-│
-└── devdocs/                  # Developer documentation
-    ├── 04_testing.md
-    └── 05_marketplace_manifest.md
-```
-
-## Test Modes
-
-| Mode | Best For | Pros | Cons |
-|------|----------|------|------|
-| **Docker-first** | CI, reproducibility | Zero local deps, matches CI | Slower startup |
-| **Python-first** | Local development | Fast iteration | May drift from CI |
-
-See [devdocs/04_testing.md](devdocs/04_testing.md) for detailed comparison.
-
-## Output Locations
-
-| Output | Location | Git Status |
-|--------|----------|------------|
-| Robot reports | `artifacts/robot/` | Ignored |
-| Screenshots | `marketplace/screenshots/` | **Tracked** |
-| Python venv | `.venv/` | Ignored |
-| Port state | `.forge-port` | Ignored |
-| Python server log | `.forge-python.log` | Ignored |
-
-## Marketplace Acceptance Contract
-
-Submissions must satisfy requirements defined in `BUILDLY.yaml`:
-
-1. **Tests pass**: `./scripts/test-e2e-docker.sh` exits 0
-2. **Screenshots generated**: Required files exist in `marketplace/screenshots/`
-3. **Manifest valid**: `BUILDLY.yaml` contains required fields
-4. **No npm**: No `package.json` or `node_modules`
-
-See [devdocs/05_marketplace_manifest.md](devdocs/05_marketplace_manifest.md) for full specification.
-
-## UI Test Hooks
-
-The app uses `data-testid` attributes for stable test selectors:
-
-| Hook | Element | Purpose |
-|------|---------|---------|
-| `app-root` | Main container | Verify app loads |
-| `primary-action` | CTA button | Test interaction |
-| `panel` | Content panel | Verify state change |
-
-## Scripts Reference
-
-### ops/startup.sh
-
-```bash
-./ops/startup.sh <command> <mode> [--port PORT]
-
-Commands: start, stop, restart, status, help
-Modes: python, docker
-```
-
-### Test Scripts
-
-```bash
-./scripts/test-e2e-docker.sh      # Docker E2E tests
-./scripts/test-e2e-python.sh      # Python E2E tests (app must be running)
-./scripts/screenshots-docker.sh   # Docker screenshot generation
-./scripts/screenshots-python.sh   # Python screenshot generation (app must be running)
-```
-
-## Making Scripts Executable
-
-After cloning:
-
-```bash
-chmod +x ops/startup.sh scripts/*.sh
-```
-
-## Requirements
-
-### Docker Mode
-- Docker Desktop or Docker Engine with Compose
-
-### Python Mode
-- Python 3.10+
-- System dependencies for Playwright (usually auto-installed)
-
-## License
-
-MIT - See [LICENSE](LICENSE) for details.
+MIT, retaining upstream attribution. Data and third-party model licenses remain separate.

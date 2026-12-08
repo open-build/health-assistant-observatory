@@ -182,7 +182,7 @@ python_start() {
     log_info "Starting Python server on port $port..."
     
     cd "$REPO_ROOT"
-    nohup python3 src/server.py --port "$port" </dev/null > "$LOG_FILE" 2>&1 &
+    nohup "${OBSERVATORY_PYTHON:-python3}" src/server.py --port "$port" </dev/null > "$LOG_FILE" 2>&1 &
     local pid=$!
     echo "$pid" > "$PID_FILE"
     disown "$pid" 2>/dev/null || true
@@ -190,14 +190,14 @@ python_start() {
     # Wait briefly and verify it responds before reporting success
     local count=0
     while [[ $count -lt 10 ]]; do
-        if curl -s "http://localhost:$port" &>/dev/null; then
+        if curl -fsS "http://localhost:$port" &>/dev/null; then
             break
         fi
         sleep 0.5
-        ((count++))
+        count=$((count + 1))
     done
 
-    if kill -0 "$pid" 2>/dev/null && curl -s "http://localhost:$port" &>/dev/null; then
+    if kill -0 "$pid" 2>/dev/null && curl -fsS "http://localhost:$port" &>/dev/null; then
         log_success "Server started successfully"
         log_info "PID: $pid"
         log_info "URL: http://localhost:$port"
@@ -226,7 +226,7 @@ python_stop() {
     local count=0
     while kill -0 "$pid" 2>/dev/null && [[ $count -lt 10 ]]; do
         sleep 0.5
-        ((count++))
+        count=$((count + 1))
     done
     
     if kill -0 "$pid" 2>/dev/null; then
@@ -296,12 +296,12 @@ docker_start() {
     log_info "Waiting for app to be healthy..."
     local count=0
     while [[ $count -lt 30 ]]; do
-        if curl -s "http://localhost:$port" &>/dev/null; then
+        if curl -fsS "http://localhost:$port" &>/dev/null; then
             log_success "App is healthy and ready"
             return 0
         fi
         sleep 1
-        ((count++))
+        count=$((count + 1))
     done
     log_warn "App may not be fully ready yet, check manually"
 }
