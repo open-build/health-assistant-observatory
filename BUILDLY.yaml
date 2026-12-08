@@ -3,19 +3,19 @@
 # Buildly Marketplace submissions.
 
 # Required: Unique identifier for this template
-id: forge-app-template
+id: health-assistant-observatory
 
 # Required: Display name shown in marketplace
-name: ForgeAppTemplate
+name: Health Assistant Observatory
 
 # Required: Short description (max 160 chars)
-description: A minimal starter template for Buildly Marketplace submissions with Robot Framework Browser tests
+description: Open health, performance and recovery reporting with provenance-aware schemas and a Python and HTMX application.
 
 # Required: Semantic version
-version: 1.0.0
+version: 0.1.0
 
 # Required: Template category
-category: starter
+category: full-stack
 
 # Required: List of tags for discovery
 tags:
@@ -28,7 +28,7 @@ tags:
 
 # Required: Author information
 author:
-  name: Buildly Marketplace
+  name: Health Assistant Observatory contributors
   email: marketplace@buildly.io
   url: https://buildly.io
 
@@ -36,7 +36,7 @@ author:
 license: MIT
 
 # Required: Repository URL
-repository: https://github.com/Buildly-Marketplace/ForgeAppTemplate
+repository: https://github.com/open-build/health-assistant-observatory
 
 # Required: Minimum supported versions
 requirements:

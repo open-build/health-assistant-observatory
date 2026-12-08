@@ -47,3 +47,8 @@ npm-debug.log*
 # Keep tracked directories
 !artifacts/.gitkeep
 !marketplace/screenshots/.gitkeep
+
+# Local data never belongs in source control
+data/
+*.db
+*.sqlite*

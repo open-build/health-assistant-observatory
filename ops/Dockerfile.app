@@ -8,7 +8,11 @@ LABEL description="ForgeAppTemplate application server"
 WORKDIR /app
 
 # Copy application source
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ ./src/
+RUN useradd --create-home observatory
+USER observatory
 
 # Expose default port
 EXPOSE 8000
@@ -18,4 +22,4 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
     CMD python3 -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/')" || exit 1
 
 # Run the server
-CMD ["python3", "src/server.py", "--port", "8000"]
+CMD ["python3", "src/server.py", "--port", "8000", "--host", "0.0.0.0"]

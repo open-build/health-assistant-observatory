@@ -8,7 +8,7 @@ services:
       context: ..
       dockerfile: ops/Dockerfile.app
     ports:
-      - "${FORGE_PORT:-8000}:8000"
+      - "127.0.0.1:${FORGE_PORT:-8000}:8000"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
       interval: 5s

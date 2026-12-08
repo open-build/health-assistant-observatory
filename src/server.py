@@ -1,62 +1,101 @@
-#!/usr/bin/env python3
-"""
-Minimal HTTP server for ForgeAppTemplate.
-Serves static files from src/ directory and handles basic routes.
-"""
+"""Local synthetic-data Observatory. Start through ops/startup.sh."""
 import argparse
-import http.server
-import os
-import socketserver
-from pathlib import Path
+import csv
+from datetime import date
+from io import StringIO
+from urllib.parse import urlencode
+from flask import Flask, Response, g, jsonify, render_template, request
+try:
+    from .store import demo_connection, dimensions, report
+except ImportError:
+    from store import demo_connection, dimensions, report
 
 
-class ForgeHandler(http.server.SimpleHTTPRequestHandler):
-    """Custom handler that serves from src/ directory."""
-    
-    def __init__(self, *args, **kwargs):
-        # Serve from the src directory
-        src_dir = Path(__file__).parent
-        super().__init__(*args, directory=str(src_dir), **kwargs)
-    
-    def do_GET(self):
-        # Serve index.html for root path
-        if self.path == '/' or self.path == '':
-            self.path = '/index.html'
-        return super().do_GET()
-    
-    def log_message(self, format, *args):
-        """Log HTTP requests to stdout."""
-        print(f"[ForgeApp] {self.address_string()} - {format % args}")
+def create_app():
+    app = Flask(__name__)
 
+    def database():
+        if 'db' not in g:
+            g.db = demo_connection()
+        return g.db
 
-def main():
-    parser = argparse.ArgumentParser(description='ForgeAppTemplate development server')
-    parser.add_argument(
-        '--port', '-p',
-        type=int,
-        default=8000,
-        help='Port to listen on (default: 8000)'
-    )
-    parser.add_argument(
-        '--host',
-        type=str,
-        default='0.0.0.0',
-        help='Host to bind to (default: 0.0.0.0)'
-    )
-    args = parser.parse_args()
-    
-    # Allow port reuse to avoid "Address already in use" errors
-    socketserver.TCPServer.allow_reuse_address = True
-    
-    with socketserver.TCPServer((args.host, args.port), ForgeHandler) as httpd:
-        print(f"[ForgeApp] Server starting on http://{args.host}:{args.port}")
-        print(f"[ForgeApp] Serving files from: {Path(__file__).parent}")
-        print(f"[ForgeApp] Press Ctrl+C to stop")
-        try:
-            httpd.serve_forever()
-        except KeyboardInterrupt:
-            print("\n[ForgeApp] Server stopped")
+    @app.teardown_appcontext
+    def close_database(_error):
+        if 'db' in g:
+            g.db.close()
+
+    def selection():
+        filters = {key: request.args.get(key, '') for key in
+                   ('participant','source','metric','domain','system','start','end')}
+        filters['participant'] = filters['participant'] or 'demo-a'
+        dims = dimensions(database())
+        for key,dimension in [('participant','participants'),('source','sources'),('metric','metrics'),('system','systems')]:
+            if filters[key] and filters[key] not in {row['id'] for row in dims[dimension]}:
+                raise ValueError(f'Unknown {key}.')
+        if filters['domain'] not in ('','health','performance','recovery'):
+            raise ValueError('Unknown domain.')
+        for key in ('start','end'):
+            if filters[key]:
+                date.fromisoformat(filters[key])
+        if filters['start'] and filters['end'] and filters['start'] > filters['end']:
+            raise ValueError('Start date must be on or before end date.')
+        return filters, dims
+
+    @app.errorhandler(ValueError)
+    def invalid_filter(error):
+        return render_template('error.html', message=str(error)), 400
+
+    @app.after_request
+    def response_headers(response):
+        response.headers['Cache-Control'] = 'no-store'
+        response.headers['Vary'] = 'HX-Request'
+        return response
+
+    @app.get('/healthz')
+    def health():
+        return jsonify(status='ok', mode='synthetic-demo')
+
+    @app.get('/')
+    def home():
+        filters, dims = selection()
+        result = report(database(), filters)
+        template = 'report.html' if request.headers.get('HX-Request') == 'true' else 'index.html'
+        return render_template(template, filters=filters, dims=dims, result=result,
+                               query=urlencode(filters))
+
+    @app.get('/api/observations')
+    def observations():
+        filters, _ = selection()
+        return jsonify(mode='synthetic-demo', filters=filters, **report(database(), filters))
+
+    @app.get('/export.csv')
+    def export():
+        filters, _ = selection()
+        rows = report(database(), filters)['rows']
+        output = StringIO()
+        fields = ['participant_id','started_at','ended_at','metric_id','value','unit',
+                  'source_id','source_version','source_record_id','context','quality']
+        writer = csv.DictWriter(output, fieldnames=fields, extrasaction='ignore')
+        writer.writeheader()
+        writer.writerows(rows)
+        return Response(output.getvalue(), mimetype='text/csv',
+                        headers={'Content-Disposition':'attachment; filename=observatory-synthetic.csv'})
+
+    @app.get('/context')
+    def context():
+        filters, _ = selection()
+        notes = [dict(row) for row in database().execute(
+            'SELECT * FROM fact_document WHERE participant_id=? ORDER BY date_id DESC',
+            (filters['participant'],))]
+        return render_template('context.html', notes=notes)
+
+    return app
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--port', type=int, default=8000)
+    parser.add_argument('--host', default='127.0.0.1')
+    args = parser.parse_args()
+    from waitress import serve
+    serve(create_app(), host=args.host, port=args.port)

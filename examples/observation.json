@@ -1,0 +1,12 @@
+{
+  "schema_version": "0.1.0",
+  "id": "synthetic-hr-001",
+  "participant_id": "demo-a",
+  "metric": {"code": "resting_hr", "unit": "beats/min", "definition_version": "0.1.0"},
+  "interval": {"start": "2026-11-01T08:00:00Z", "end": "2026-11-01T08:00:00Z"},
+  "value": 58,
+  "quality": "synthetic",
+  "body_systems": ["cardiovascular"],
+  "context": "rest",
+  "provenance": {"source_id": "synthetic-wearable", "source_record_id": "record-001", "source_version": "fixture-v1", "adapter_version": "0.1.0", "ingested_at": "2026-11-01T09:00:00Z", "original_value": 58, "original_unit": "beats/min", "original_timezone": "UTC", "conversion_version": null}
+}
