@@ -34,7 +34,8 @@ def submit_issue(*, product_id, api_key, title, description, severity="low",
     try:
         with client.open(request, timeout=15) as response:
             result = json.loads(response.read(65536))
-        item_id = result.get("id") or result.get("issueId")
+        record = result.get("data", result)
+        item_id = record.get("uuid") or record.get("id") or record.get("issueId")
         if not isinstance(item_id, (str, int)) or isinstance(item_id, bool) or not str(item_id):
             raise ValueError("Missing item ID")
         return str(item_id)

@@ -1,6 +1,6 @@
 # Product Labs: backlog and build record
 
-Product Labs (https://productlabs.app, formerly labs.buildly.io) is the canonical backlog and build system of record for Observatory. Organization: `aa522e97-0e3c-4241-9f2b-a0ea82abb7f4`. The product ID remains to be discovered or created; an organization ID must never substitute for it.
+Product Labs (https://productlabs.app, formerly labs.buildly.io) is the canonical backlog and build system of record for Observatory. Organization: `aa522e97-0e3c-4241-9f2b-a0ea82abb7f4`. Product: [`923bd189-f1c2-4070-9696-fa3f32b77121`](https://labs.buildly.io/products/923bd189-f1c2-4070-9696-fa3f32b77121/edit). An organization ID must never substitute for the product ID.
 
 ## Record ownership
 
@@ -15,7 +15,7 @@ For each feature, create or select a Product Labs item before implementation. In
 
 Product Labs is required for coordinated project work, but is not a runtime dependency for local reports. If unavailable, keep a clearly marked pending-sync record in the GitHub issue with the intended product/item mapping and reconcile it before closing the work. Never silently treat an unsynchronized item as complete.
 
-## Bootstrap backlog (pending remote creation)
+## Bootstrap backlog
 
 1. Foundation: review architecture, schema grain and synthetic reporting prototype; GitHub issue #1 and PR #2.
 2. Open contracts: approve vocabulary, units, provenance, corrections and compatibility fixtures.
@@ -36,4 +36,17 @@ The adapter is not connected to a public submission route. Before exposing a tea
 
 ## Connection status
 
-The supplied Swagger URL redirects to browser sign-in, including with the API key header. No Product Labs product or work item has been created, and live submission is not verified. A direct OpenAPI document or authenticated documentation access and a product ID are needed to finish provisioning and verify response schemas. The adapter uses the endpoint documented by ForgeAppHelp on the former domain; redirects are deliberately rejected to prevent forwarding credentials to another host. Confirm the supported production API host before enabling it.
+Authenticated issue listing and creation succeeded on December 8, 2026 using the supplied product ID. The live API returns created IDs in `data.uuid`; the Python adapter supports this envelope as well as the upstream SDK's flat response shape. Swagger still redirects to browser sign-in. The public assistant UI and broader task/status synchronization remain unimplemented. Credentials were supplied in memory and not committed.
+
+## Remote item mapping
+
+| Workstream | Product Labs issue UUID |
+|---|---|
+| Foundation architecture and reporting prototype | `f54da636-2ae6-4172-b951-98dbbfc0731c` |
+| Open data contracts and vocabulary | `b64f8a3c-6f45-47ee-ba6e-ed79fe1fc7d1` |
+| Local persistence and independent-user deployment | `cc9d4410-cf03-46d0-a550-f03a4ec665d2` |
+| Team deployment on premises and in cloud | `ee96ffe0-33d4-4d18-ae13-db03fd31b8e9` |
+| Source adapter contribution framework | `bea3b614-9280-46a4-8ffc-61579887308b` |
+| Research and evidence review workflow | `7c30d315-5164-49f5-940d-e63a68f5f94b` |
+| Central wiki and contributor education | `3551a7ae-0054-46e4-bac5-8f0296eb02ba` |
+| Product Labs and ForgeAppHelp integration | `1f23f634-166e-4e68-9d05-6c2ef49038c4` |

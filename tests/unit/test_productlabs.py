@@ -36,3 +36,8 @@ class ProductLabsTests(unittest.TestCase):
         client.open.return_value = io.BytesIO(b'{}')
         with self.assertRaises(RuntimeError):
             submit_issue(**self.args(), opener=client)
+
+    def test_live_api_envelope(self):
+        client = Mock()
+        client.open.return_value = io.BytesIO(b'{"data":{"uuid":"remote-item"}}')
+        self.assertEqual(submit_issue(**self.args(), opener=client), "remote-item")
