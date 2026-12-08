@@ -6,6 +6,8 @@ An open-source reporting foundation for health, performance and recovery across 
 
 ## Start here
 
+- [Product Labs backlog and build record](Product-Labs.md): authoritative planning, traceability and ForgeAppHelp integration
+
 - [Architecture](Architecture.md): service boundaries and deployment-independent contracts
 - [Open data contracts](Data-Contracts.md): fact grain, units, provenance, evolution and glossary
 - [Deployment profiles](Deployment-Profiles.md): individual, on-premises and cloud

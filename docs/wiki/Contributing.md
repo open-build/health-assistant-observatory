@@ -2,7 +2,7 @@
 
 ## Common workflow
 
-1. Choose or create a GitHub issue with outcome, scope, owner and acceptance criteria; link a Buildly Labs item if used.
+1. Choose or create a Product Labs item with outcome, scope, owner and acceptance criteria, then link its product/item IDs from the GitHub issue. Follow [the system-of-record policy](Product-Labs.md), including pending-sync handling when access is unavailable.
 2. For shared schemas, deployment boundaries or data use, propose an RFC before implementation. Document alternatives and affected consumers.
 3. Create a focused branch and draft PR referencing the issue. Include AI assistance disclosure, tests, docs and migration impact.
 4. Run unit/contract tests and the Forge Robot suite. Generate required Marketplace screenshots from synthetic fixtures.
