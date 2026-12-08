@@ -60,6 +60,10 @@ The wiki is organized around:
 - Instructional posts for [a first local report](docs/wiki/Tutorial-First-Report.md) and [proposing an adapter](docs/wiki/Tutorial-Adapter.md).
 - A [learning library](docs/wiki/Learning-Index.md) planned to include captioned video walkthroughs, text equivalents and team onboarding. Current video material consists of outlines, not published recordings.
 
+**Join the build:** visit the [Open Build GitHub organization](https://github.com/open-build) and request an invitation from the maintainers by opening an issue in this repository. Include your GitHub handle, interests and the work item you would like to help with. Membership is granted by organization maintainers; public issue discussion and pull requests are welcome while your request is reviewed.
+
+Browse the [GitHub work queue](https://github.com/open-build/health-assistant-observatory/issues) or the [Labs-to-GitHub item mapping](docs/wiki/Product-Labs.md#remote-item-mapping). GitHub trackers intentionally contain a short description and a Labs link; detailed features, issues and punchlists belong in Product Labs.
+
 To contribute, select a Product Labs work item or propose one, identify the affected contracts and teams, and open a focused PR with tests and documentation. Architecture and schema changes start with an RFC. Use synthetic examples in public issues, demos and recordings; open-source software does not make personal health data public.
 
 ## Run locally

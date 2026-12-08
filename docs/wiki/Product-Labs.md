@@ -40,13 +40,19 @@ Authenticated issue listing and creation succeeded on December 8, 2026 using the
 
 ## Remote item mapping
 
-| Workstream | Product Labs issue UUID |
-|---|---|
-| Foundation architecture and reporting prototype | `f54da636-2ae6-4172-b951-98dbbfc0731c` |
-| Open data contracts and vocabulary | `b64f8a3c-6f45-47ee-ba6e-ed79fe1fc7d1` |
-| Local persistence and independent-user deployment | `cc9d4410-cf03-46d0-a550-f03a4ec665d2` |
-| Team deployment on premises and in cloud | `ee96ffe0-33d4-4d18-ae13-db03fd31b8e9` |
-| Source adapter contribution framework | `bea3b614-9280-46a4-8ffc-61579887308b` |
-| Research and evidence review workflow | `7c30d315-5164-49f5-940d-e63a68f5f94b` |
-| Central wiki and contributor education | `3551a7ae-0054-46e4-bac5-8f0296eb02ba` |
-| Product Labs and ForgeAppHelp integration | `1f23f634-166e-4e68-9d05-6c2ef49038c4` |
+| Workstream | Product Labs issue UUID | GitHub tracker |
+|---|---|---|
+| Foundation architecture and reporting prototype | `f54da636-2ae6-4172-b951-98dbbfc0731c` | [Issue #1](https://github.com/open-build/health-assistant-observatory/issues/1) |
+| Open data contracts and vocabulary | `b64f8a3c-6f45-47ee-ba6e-ed79fe1fc7d1` | [Issue #3](https://github.com/open-build/health-assistant-observatory/issues/3) |
+| Local persistence and independent-user deployment | `cc9d4410-cf03-46d0-a550-f03a4ec665d2` | [Issue #4](https://github.com/open-build/health-assistant-observatory/issues/4) |
+| Team deployment on premises and in cloud | `ee96ffe0-33d4-4d18-ae13-db03fd31b8e9` | [Issue #5](https://github.com/open-build/health-assistant-observatory/issues/5) |
+| Source adapter contribution framework | `bea3b614-9280-46a4-8ffc-61579887308b` | [Issue #6](https://github.com/open-build/health-assistant-observatory/issues/6) |
+| Research and evidence review workflow | `7c30d315-5164-49f5-940d-e63a68f5f94b` | [Issue #7](https://github.com/open-build/health-assistant-observatory/issues/7) |
+| Central wiki and contributor education | `3551a7ae-0054-46e4-bac5-8f0296eb02ba` | [Issue #8](https://github.com/open-build/health-assistant-observatory/issues/8) |
+| Product Labs and ForgeAppHelp integration | `1f23f634-166e-4e68-9d05-6c2ef49038c4` | [Issue #9](https://github.com/open-build/health-assistant-observatory/issues/9) |
+
+## Lightweight GitHub tracking
+
+For each Labs feature, issue or punchlist item selected for development, create one GitHub issue with the same title, a one-sentence description, the Labs link and its stable item ID and type. Reuse an existing tracker when the ID already appears; do not create duplicates. Keep scope, acceptance criteria, priorities and punchlist detail in Labs. GitHub carries implementation PR links and review evidence. Use verified item-specific links when available; current trackers use the verified product URL plus the issue UUID.
+
+The initial eight records are Labs issues representing feature workstreams; separate feature and punchlist records have not been provisioned. This mapping is maintained manually; automatic synchronization is not implemented.
