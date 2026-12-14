@@ -68,6 +68,9 @@ To contribute, select a Product Labs work item or propose one, identify the affe
 
 ## Run locally
 
+For a direct, temporary connection to Health Assistant, see [Pull iPhone readings over Wi-Fi](docs/wiki/iPhone-WiFi.md). The separate local viewer supports in-memory snapshots.
+
+
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>iPhone readings · Health Assistant Observatory</title>
+<style>
+body{font:17px/1.55 system-ui;background:#f6f7ef;color:#123d36;margin:5% auto;padding:0 5%;max-width:950px}
+b{color:#126958}h1{font:clamp(32px,6vw,58px) Georgia;margin:18px 0}section{background:white;border:1px solid #cadbd1;border-radius:16px;padding:24px;overflow:auto}
+button,select,::file-selector-button{padding:12px;border-radius:8px;border:1px solid #abc;font:inherit;background:white;color:inherit}
+::file-selector-button{background:#13594c;color:white;margin-right:12px}input{max-width:100%}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:12px;border-bottom:1px solid #d7e4dc}button{cursor:pointer}
+</style>
+<b>Health Assistant · Observatory</b>
+<h1>Readings from your iPhone</h1>
+<section id="wifi" hidden>
+<h2>Pull over Wi-Fi</h2>
+<p>On the same Wi-Fi, open Health Assistant → Privacy Center → Start sharing readings. Keep that screen open. Enter the address and code together. Refresh during the 10-minute session to retrieve the latest synced measurements.</p>
+<label>Private pairing code <input type="password" id="code" autocomplete="off" maxlength="100"></label>
+<button id="pull">Pull readings</button>
+</section>
+<h2>Or open a file</h2>
+<p>In Health Assistant, open Privacy Center → Export My Data (JSON) → Plain JSON, Text Only. Save to On My iPhone, then AirDrop the file to this Mac.</p>
+<section>
+<label>Choose your Health Assistant export<br><input id="file" type="file" accept=".json,application/json"></label>
+<p>The file is unencrypted and may include private notes. This viewer reads it in memory, displays only health measurements and never uploads the file. Remove the exported copies when finished.</p>
+<button id="clear">Clear readings</button>
+<p role="status" id="message"></p>
+<div hidden id="results"><label>Metric <select id="metric"></select></label>
+<p id="count"></p>
+<table><thead><tr><th>Start (local time)</th><th>Metric</th><th>Reading</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table>
+<button id="more">Show more</button></div>
+</section>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+let readings=[], limit=100, generation=0
+function reset(){
+  el("code").value=""
+  el("pull").textContent="Pull readings"
+  generation++
+  readings=[]
+  for(const id of ['rows','metric','message','count']) el(id).replaceChildren()
+  el('results').hidden=true
+  el('file').value=''
+}
+function render(){
+  const selected=el('metric').value
+  const data=readings.filter(r=>!selected||r.metric===selected)
+  el('count').textContent='Showing '+Math.min(limit,data.length)+' of '+data.length+' readings, newest first'
+  el('rows').replaceChildren()
+  for(const r of data.slice(0,limit)){
+    const row=el('rows').insertRow()
+    for(const text of [new Date(r.start).toLocaleString(),r.metric.replace(/([A-Z])/g,' $1'),
+      r.value+(r.metric==='bloodPressure'&&r.secondaryValue!=null?' / '+r.secondaryValue:'')+' '+r.unit+(r.metric==='workouts'&&r.secondaryValue!=null?' · '+r.secondaryValue+' kcal':''),r.sourceName||'Unspecified']){
+      row.insertCell().textContent=text
+    }
+  }
+  el('more').hidden=limit>=data.length
+}
+if(location.hostname==='127.0.0.1')el('wifi').hidden=false
+el('pull').onclick=async()=>{
+  const code=el('code').value.trim()
+  reset()
+  const token=generation
+  el('message').textContent='Connecting to iPhone…'
+  try{
+    const response=await fetch('/api/iphone',{method:'POST',body:code,redirect:'error',cache:'no-store'})
+    if(!response.ok)throw Error()
+    const data=await response.json()
+    if(token!==generation)return
+    display(data)
+    el('code').value=code
+    el('pull').textContent='Refresh readings'
+  }catch{
+    if(token===generation)el('message').textContent='Check the pairing code, Wi-Fi and iPhone sharing screen.'
+  }
+}
+el('file').onchange=async event=>{
+  const file=event.target.files[0]
+  reset()
+  if(!file)return
+  const token=generation
+  try{
+    if(file.size>64*1024*1024){el('message').textContent='File exceeds 64 MiB. Export without original files.';return}
+    const data=JSON.parse(await file.text())
+    if(token!==generation)return
+    display(data)
+  }catch{
+    if(token!==generation)return
+    reset()
+    el('message').textContent='Cannot read this file. Choose a valid Health Assistant v1 plain JSON export.'
+  }
+}
+function display(data){
+    if(data.format!=='io.buildly.healthassistant.export'||data.formatVersion!==1||
+       typeof data.isDemoData!=='boolean'||!Array.isArray(data.healthMeasurements))throw Error()
+    const unique=new Map()
+    for(const r of data.healthMeasurements){
+      if(!r||!['id','metric','unit','start','end'].every(k=>typeof r[k]==='string'&&r[k].trim())||
+         !Number.isFinite(r.value)||!(Date.parse(r.end)>=Date.parse(r.start))||
+         (r.secondaryValue!=null&&!Number.isFinite(r.secondaryValue))||
+         (r.sourceName!=null&&typeof r.sourceName!=='string'))throw Error()
+      if(unique.has(r.id)&&JSON.stringify(unique.get(r.id))!==JSON.stringify(r))throw Error()
+      unique.set(r.id,r)
+    }
+    readings=[...unique.values()].sort((a,b)=>Date.parse(b.start)-Date.parse(a.start))
+    el('message').textContent=(data.isDemoData?'Demo export · ':'Health Assistant export · ')+
+      (readings.length?readings.length+' unique readings':'No readings. Sync Apple Health in Health Assistant and export again.')
+    if(!readings.length)return
+    el('metric').add(new Option('All metrics',''))
+    for(const m of [...new Set(readings.map(r=>r.metric))].sort())el('metric').add(new Option(m,m))
+    limit=100
+    render()
+    el('results').hidden=false
+}
+el('clear').onclick=reset
+el('metric').onchange=()=>{limit=100;render()}
+el('more').onclick=()=>{limit+=100;render()}
+window.addEventListener('pagehide',reset)
+</script></html>

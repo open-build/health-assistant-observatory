@@ -6,8 +6,10 @@ from io import StringIO
 from urllib.parse import urlencode
 from flask import Flask, Response, g, jsonify, render_template, request
 try:
+    from .phone import pull
     from .store import demo_connection, dimensions, report
 except ImportError:
+    from phone import pull
     from store import demo_connection, dimensions, report
 
 
@@ -50,6 +52,18 @@ def create_app():
         response.headers['Cache-Control'] = 'no-store'
         response.headers['Vary'] = 'HX-Request'
         return response
+
+    @app.post('/api/iphone')
+    def iphone():
+        from cryptography.exceptions import InvalidTag
+        if (request.remote_addr != '127.0.0.1' or request.host.split(':')[0] != '127.0.0.1'
+                or request.origin != 'http://' + request.host or request.mimetype != 'text/plain'
+                or not 1 <= (request.content_length or 0) <= 128):
+            return '', 403
+        try:
+            return jsonify(pull(request.get_data(as_text=True)))
+        except (OSError, ValueError, KeyError, TypeError, InvalidTag):
+            return jsonify(error='Check the code, Wi-Fi and sharing session.'), 400
 
     @app.get('/healthz')
     def health():
